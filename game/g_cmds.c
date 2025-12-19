@@ -317,12 +317,21 @@ void Cmd_God_f (edict_t *ent)
 
 	ent->flags ^= FL_GODMODE;
 	if (!(ent->flags & FL_GODMODE) )
-		msg = "godmode OFF\n";
+		msg = "You have uncasted Immortality\n";
 	else
-		msg = "godmode ON\n";
+		msg = "You have casted Immortality\n";
 
 	gi.cprintf (ent, PRINT_HIGH, msg);
 }
+
+//levelup void Cmd_LEVELUP(edict_t* ent)
+
+
+//dash mod
+
+
+
+
 
 
 /*
@@ -374,12 +383,12 @@ void Cmd_Noclip_f (edict_t *ent)
 	if (ent->movetype == MOVETYPE_NOCLIP)
 	{
 		ent->movetype = MOVETYPE_WALK;
-		msg = "noclip OFF\n";
+		msg = "You caneled Passwall\n";
 	}
 	else
 	{
 		ent->movetype = MOVETYPE_NOCLIP;
-		msg = "noclip ON\n";
+		msg = "You casted Passwall\n";
 	}
 
 	gi.cprintf (ent, PRINT_HIGH, msg);
@@ -488,6 +497,241 @@ void Cmd_Inven_f (edict_t *ent)
 	}
 	gi.unicast (ent, true);
 }
+
+
+//Heal spell mod
+void Cmd_FullHeal_f(edict_t* ent)
+{
+	if (!ent->health)
+		return; 
+
+	
+	ent->health += 100;
+
+	if (ent->health > ent->max_health)
+		ent->health = ent->max_health;
+
+	gi.cprintf(ent, PRINT_HIGH, "You casted full heal", ent->health);
+}
+//heal
+
+//Armor spell mod
+void Cmd_FullArmor_f(edict_t* ent)
+{
+	if (!ent->health)
+		return; 
+	ent->client->pers.inventory[ITEM_INDEX(FindItem("Body Armor"))] = 200;
+	ent->client->pers.inventory[ITEM_INDEX(FindItem("Combat Armor"))] = 0;
+	ent->client->pers.inventory[ITEM_INDEX(FindItem("Jacket Armor"))] = 0;
+
+	gi.cprintf(ent, PRINT_HIGH, "You casted full armor");
+}
+
+//dash spell
+void Cmd_Dash_f(edict_t* ent)
+{
+	vec3_t forward;
+	float dash_speed = 800;
+	float dash_cooldown = 1.0f;
+
+	if (!ent->inuse || !ent->client)
+		return;
+
+	if (!ent->groundentity)
+		return;
+
+	if (level.time < ent->client->next_dash_time)
+		return;
+
+	// Get forward direction from view angles
+	AngleVectors(ent->client->v_angle, forward, NULL, NULL);
+
+	// Apply dash velocity
+	VectorScale(forward, dash_speed, ent->velocity);
+	ent->velocity[2] = 0;
+
+	ent->client->next_dash_time = level.time + dash_cooldown;
+
+	gi.cprintf(ent, PRINT_HIGH, "You casted Misty Step\n");
+}
+
+//Spawn Fireball Spell
+void Cmd_Fireball_f(edict_t* ent)
+{
+	edict_t* item;
+	gitem_t* it;
+
+	if (!ent->client)
+		return;
+
+	it = FindItem("Rocket Launcher");
+	if (!it)
+		return;
+
+	item = G_Spawn();
+	item->classname = it->classname;
+	SpawnItem(item, it);
+	Touch_Item(item, ent, NULL, NULL);
+
+	G_FreeEdict(item);
+
+	gi.cprintf(ent, PRINT_HIGH, "You have casted Fireball\n");
+}
+
+//spawn Flaming Sphere spell
+void Cmd_FlamingSphere_f(edict_t* ent)
+{
+	edict_t* item;
+	gitem_t* it;
+
+	if (!ent->client)
+		return;
+
+	it = FindItem("BFG10K");
+	if (!it)
+		return;
+
+	item = G_Spawn();
+	item->classname = it->classname;
+	SpawnItem(item, it);
+	Touch_Item(item, ent, NULL, NULL);
+
+	G_FreeEdict(item);
+
+	gi.cprintf(ent, PRINT_HIGH, "You have casted Flaming Sphere\n");
+}
+
+//Lighting Bolt spell
+void Cmd_LightingBolt_f(edict_t* ent)
+{
+	edict_t* item;
+	gitem_t* it;
+
+	if (!ent->client)
+		return;
+
+	it = FindItem("Railgun");
+	if (!it)
+		return;
+
+	item = G_Spawn();
+	item->classname = it->classname;
+	SpawnItem(item, it);
+	Touch_Item(item, ent, NULL, NULL);
+
+	G_FreeEdict(item);
+
+	gi.cprintf(ent, PRINT_HIGH, "You have casted Lighting Bolt\n");
+}
+
+// GET OVER HERE spell
+void Cmd_Telekinesis_f(edict_t* ent)
+{
+	edict_t* other = g_edicts + 1;
+	vec3_t dist;
+	float distance;
+	float pull_strength = 2000; // adjust to taste
+	float radius = 600;        // how far the pull reaches
+
+	if (!ent->client)
+		return;
+
+	for (; other < &g_edicts[globals.num_edicts]; other++)
+	{
+		if (!other->inuse)
+			continue;
+
+		if (other == ent)
+			continue;
+
+		if (!(other->svflags & SVF_MONSTER) && !other->client)
+			continue;
+
+		// Compute vector from enemy to player
+		VectorSubtract(ent->s.origin, other->s.origin, dist);
+		distance = VectorLength(dist);
+
+		if (distance > radius)
+			continue;
+
+		// Normalize vector
+		VectorNormalize(dist);
+
+		// Apply pull velocity
+		VectorScale(dist, pull_strength * ((radius - distance) / radius), other->velocity);
+	}
+
+	gi.cprintf(ent, PRINT_HIGH, "You casted Telekinesis\n");
+}
+
+
+
+//class two loadout
+void Cmd_Class2_f(edict_t* ent)
+{
+	edict_t* item;
+	gitem_t* it;
+
+	if (!ent->client)
+		return;
+
+	it = FindItem("Chaingun");
+	if (!it)
+		return;
+
+	item = G_Spawn();
+	item->classname = it->classname;
+	SpawnItem(item, it);
+	Touch_Item(item, ent, NULL, NULL);
+
+	G_FreeEdict(item);
+
+	gi.cprintf(ent, PRINT_HIGH, "You chose class 2 \n");
+}
+//class three loadout
+void Cmd_Class3_f(edict_t* ent)
+{
+	edict_t* item;
+	gitem_t* it;
+
+	if (!ent->client)
+		return;
+
+	it = FindItem("Shotgun");
+	if (!it)
+		return;
+
+	item = G_Spawn();
+	item->classname = it->classname;
+	SpawnItem(item, it);
+	Touch_Item(item, ent, NULL, NULL);
+
+	G_FreeEdict(item);
+
+	gi.cprintf(ent, PRINT_HIGH, "You chose class 3 \n");
+}
+
+
+//DND Items
+void Cmd_Bombs_f(edict_t* ent)
+{
+	gitem_t* it;
+	int index;
+
+	if (!ent->client)
+		return;
+
+	it = FindItem("Grenades");
+	if (!it)
+		return;
+
+	index = ITEM_INDEX(it);
+
+	// Give 5 grenades (change this number if you want)
+	ent->client->pers.inventory[index] += 5;
+}
+
+
 
 /*
 =================
@@ -939,6 +1183,68 @@ void ClientCommand (edict_t *ent)
 		Cmd_Help_f (ent);
 		return;
 	}
+	//full heal spell
+	if (Q_stricmp(cmd, "heal") == 0)
+	{
+		Cmd_FullHeal_f(ent);
+		return;
+	}
+	//full armor
+	if (Q_stricmp(cmd, "fullarmor") == 0)
+	{
+		Cmd_FullArmor_f(ent);
+		return;
+	}
+	//dash spell
+	if (Q_stricmp(cmd, "dash") == 0)
+	{
+		Cmd_Dash_f(ent);
+	}
+	//Fireball spell
+	if (Q_stricmp(cmd, "fireball") == 0)
+	{
+		Cmd_Fireball_f(ent);
+		return;
+	}
+	//Flaming Sphere spell
+	if (Q_stricmp(cmd, "flamingsphere") == 0)
+	{
+		Cmd_FlamingSphere_f(ent);
+		return;
+	}
+	//Lighting Bolt spell
+	if (Q_stricmp(cmd, "lightingbolt") == 0)
+	{
+		Cmd_LightingBolt_f(ent);
+		return;
+	}
+	//Telekinesis spell
+	if (Q_stricmp(cmd, "telekinesis") == 0)
+	{
+		Cmd_Telekinesis_f(ent);
+		return;
+	}
+
+	//class 2 loadout
+	if (Q_stricmp(cmd, "class2") == 0)
+	{
+		Cmd_Class2_f(ent);
+		return;
+	}
+	//class 3 loadout
+	if (Q_stricmp(cmd, "class3") == 0)
+	{
+		Cmd_Class3_f(ent);
+		return;
+	}
+	//DND Items bomb
+	if (Q_stricmp(cmd, "bombs") == 0)
+	{
+		Cmd_Bombs_f(ent);
+		return;
+	}
+	
+
 
 	if (level.intermissiontime)
 		return;

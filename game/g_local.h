@@ -944,6 +944,9 @@ struct gclient_s
 	float		breather_framenum;
 	float		enviro_framenum;
 
+	//dash spell
+	float        next_dash_time;
+
 	qboolean	grenade_blew_up;
 	float		grenade_time;
 	int			silencer_shots;

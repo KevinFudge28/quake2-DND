@@ -548,12 +548,12 @@ void weapon_grenade_fire (edict_t *ent, qboolean held)
 	vec3_t	offset;
 	vec3_t	forward, right;
 	vec3_t	start;
-	int		damage = 125;
+	int		damage = 140;
 	float	timer;
 	int		speed;
 	float	radius;
 
-	radius = damage+40;
+	radius = damage+80;
 	if (is_quad)
 		damage *= 4;
 
@@ -764,9 +764,9 @@ void Weapon_RocketLauncher_Fire (edict_t *ent)
 	float	damage_radius;
 	int		radius_damage;
 
-	damage = 100 + (int)(random() * 20.0);
-	radius_damage = 120;
-	damage_radius = 120;
+	damage = 200 + (int)(random() * 20.0);
+	radius_damage = 500;
+	damage_radius = 500;
 	if (is_quad)
 	{
 		damage *= 4;
@@ -780,7 +780,11 @@ void Weapon_RocketLauncher_Fire (edict_t *ent)
 
 	VectorSet(offset, 8, 8, ent->viewheight-8);
 	P_ProjectSource (ent->client, ent->s.origin, offset, forward, right, start);
+
+
 	fire_rocket (ent, start, forward, damage, 650, damage_radius, radius_damage);
+
+
 
 	// send muzzle flash
 	gi.WriteByte (svc_muzzleflash);
@@ -830,7 +834,18 @@ void Blaster_Fire (edict_t *ent, vec3_t g_offset, int damage, qboolean hyper, in
 	ent->client->kick_angles[0] = -1;
 
 	fire_blaster (ent, start, forward, damage, 1000, effect, hyper);
+	//pistol mod to shoot 3 guns
+	start[0] += 10 * right[0];
+	start[1] += 10 * right[1];
+	start[2] += 10 * right[2];
+	fire_blaster(ent, start, forward, damage, 1000, effect, hyper);
 
+	start[0] -= 10 * 2 * right[0];
+	start[1] -= 10 * 2 * right[1];
+	start[2] -= 10 * 2 * right[2];
+	fire_blaster(ent, start, forward, damage, 1000, effect, hyper);
+	//end of the code
+	// 
 	// send muzzle flash
 	gi.WriteByte (svc_muzzleflash);
 	gi.WriteShort (ent-g_edicts);
@@ -1058,7 +1073,7 @@ void Chaingun_Fire (edict_t *ent)
 	if (deathmatch->value)
 		damage = 6;
 	else
-		damage = 8;
+		damage = 5;
 
 	if (ent->client->ps.gunframe == 5)
 		gi.sound(ent, CHAN_AUTO, gi.soundindex("weapons/chngnu1a.wav"), 1, ATTN_IDLE, 0);
@@ -1186,8 +1201,8 @@ void weapon_shotgun_fire (edict_t *ent)
 	vec3_t		start;
 	vec3_t		forward, right;
 	vec3_t		offset;
-	int			damage = 4;
-	int			kick = 8;
+	int			damage = 10;
+	int			kick = 5;
 
 	if (ent->client->ps.gunframe == 9)
 	{
@@ -1314,8 +1329,8 @@ void weapon_railgun_fire (edict_t *ent)
 	}
 	else
 	{
-		damage = 150;
-		kick = 250;
+		damage = 220;
+		kick = 300;
 	}
 
 	if (is_quad)
@@ -1369,12 +1384,12 @@ void weapon_bfg_fire (edict_t *ent)
 	vec3_t	offset, start;
 	vec3_t	forward, right;
 	int		damage;
-	float	damage_radius = 1000;
+	float	damage_radius = 2000;
 
 	if (deathmatch->value)
 		damage = 200;
 	else
-		damage = 500;
+		damage = 200;
 
 	if (ent->client->ps.gunframe == 9)
 	{
@@ -1392,7 +1407,7 @@ void weapon_bfg_fire (edict_t *ent)
 
 	// cells can go down during windup (from power armor hits), so
 	// check again and abort firing if we don't have enough now
-	if (ent->client->pers.inventory[ent->client->ammo_index] < 50)
+	if (ent->client->pers.inventory[ent->client->ammo_index] < 25)
 	{
 		ent->client->ps.gunframe++;
 		return;
@@ -1419,7 +1434,7 @@ void weapon_bfg_fire (edict_t *ent)
 	PlayerNoise(ent, start, PNOISE_WEAPON);
 
 	if (! ( (int)dmflags->value & DF_INFINITE_AMMO ) )
-		ent->client->pers.inventory[ent->client->ammo_index] -= 50;
+		ent->client->pers.inventory[ent->client->ammo_index] -= 25;
 }
 
 void Weapon_BFG (edict_t *ent)

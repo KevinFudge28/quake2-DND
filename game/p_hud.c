@@ -299,10 +299,10 @@ HelpComputer
 Draw help computer.
 ==================
 */
-void HelpComputer (edict_t *ent)
+void HelpComputer(edict_t* ent)
 {
 	char	string[1024];
-	char	*sk;
+	char* sk;
 
 	if (skill->value == 0)
 		sk = "easy";
@@ -313,22 +313,21 @@ void HelpComputer (edict_t *ent)
 	else
 		sk = "hard+";
 
+
 	// send the layout
-	Com_sprintf (string, sizeof(string),
-		"xv 32 yv 8 picn help "			// background
-		"xv 202 yv 12 string2 \"%s\" "		// skill
-		"xv 0 yv 24 cstring2 \"%s\" "		// level name
-		"xv 0 yv 54 cstring2 \"%s\" "		// help 1
-		"xv 0 yv 110 cstring2 \"%s\" "		// help 2
-		"xv 50 yv 164 string2 \" kills     goals    secrets\" "
-		"xv 50 yv 172 string2 \"%3i/%3i     %i/%i       %i/%i\" ", 
-		sk,
-		level.level_name,
-		game.helpmessage1,
-		game.helpmessage2,
-		level.killed_monsters, level.total_monsters, 
-		level.found_goals, level.total_goals,
-		level.found_secrets, level.total_secrets);
+	Com_sprintf(string, sizeof(string),
+		"xv 40  yv 5   string2 \"DND Spells\" "
+		"xv 20  yv 25  string2 \"Spell 1: Heal           = L\" "
+		"xv 20  yv 45  string2 \"Spell 2: Armor          = K\" "
+		"xv 20  yv 65  string2 \"Spell 3: Immortal       = U\" "
+		"xv 20  yv 85  string2 \"Spell 4: Misty Step     = J\" "
+		"xv 20  yv 105 string2 \"Spell 5: Fireball       = H\" "
+		"xv 20  yv 125 string2 \"Spell 6: Magic Missile = Starting weapon\" "
+		"xv 20  yv 145 string2 \"Spell 7: Flaming Sphere = O\" "
+		"xv 20  yv 165 string2 \"Spell 8: Lightning Bolt = Y\" "
+		"xv 20  yv 185 string2 \"Spell 9: Telekinesis   = M\" "
+		"xv 20  yv 205 string2 \"Spell 10: Passwall     = P\" "
+	);
 
 	gi.WriteByte (svc_layout);
 	gi.WriteString (string);
